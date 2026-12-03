@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="home-intro" aria-labelledby="home-heading">
+  <h1 id="home-heading">Université M'hamed Bougara Boumerdes</h1>
+  <p>
+    Welcome to the UMBB campus information portal covering faculties and departments across
+    science, engineering, and management. Browse academic departments and consult official
+    university announcements below.
+  </p>
+  <div class="home-actions">
+    <a href="/announcements" class="btn btn--primary">Browse Announcements</a>
+    <a href="/departments" class="btn btn--outline">View Departments</a>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="recent-announcements-heading">
+  <div class="section-header">
+    <h2 id="recent-announcements-heading">Recent Announcements</h2>
+    <a href="/announcements" class="section-link">All announcements &rarr;</a>
+  </div>
+
+  {% if recent_announcements %}
+  <div class="grid-2">
+    {% for item in recent_announcements %}
+    <article class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
+      <div class="tag-row">
+        {% if item.is_pinned %}
+          <span class="tag tag--pinned">Pinned</span>
+        {% endif %}
+        <span class="tag tag--{{ (item.category or 'administrative') | lower | replace(' ', '-') }}">
+          {{ item.category }}
+        </span>
+        {% if item.department_slug and item.department_name %}
+          <a href="/announcements?department={{ item.department_slug | urlencode }}" class="tag">
+            {{ item.department_code or item.department_name }}
+          </a>
+        {% else %}
+          <span class="tag">University-Wide</span>
+        {% endif %}
+      </div>
+
+      <h3 class="notice-title">
+        <a href="/announcements/{{ item.id }}">{{ item.title }}</a>
+      </h3>
+
+      <p class="notice-summary">{{ item.summary }}</p>
+
+      <div class="notice-footer">
+        <span>
+          {{ item.author }} &middot;
+          {% if item.created_at %}
+            {% if item.created_at.strftime is defined %}{{ item.created_at.strftime('%b %d, %Y') }}{% else %}{{ item.created_at | string }}{% endif %}
+          {% else %}
+            &mdash;
+          {% endif %}
+        </span>
+        <a href="/announcements/{{ item.id }}">Read &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No announcements yet</h3>
+    <p>Published campus announcements will appear here.</p>
+    <a href="/admin" class="btn btn--outline">Admin Sign In</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="departments-heading">
+  <div class="section-header">
+    <h2 id="departments-heading">Academic Departments</h2>
+    <a href="/departments" class="section-link">All departments &rarr;</a>
+  </div>
+
+  {% if featured_departments %}
+  <div class="grid-3">
+    {% for dept in featured_departments %}
+    <article class="card card--hover dept-card">
+      <div class="dept-top">
+        <span class="tag tag--code">{{ dept.code }}</span>
+        <span class="tag">
+          {{ dept.announcement_count | default(0) }} {{ 'notice' if (dept.announcement_count | default(0)) == 1 else 'notices' }}
+        </span>
+      </div>
+      <h3 class="dept-title">{{ dept.name }}</h3>
+      <p class="dept-desc">{{ dept.description }}</p>
+      <div class="dept-footer">
+        <a href="/announcements?department={{ dept.slug | urlencode }}">View notices &rarr;</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No departments available yet</h3>
+    <p>Academic departments will appear here once added to the database.</p>
+    <a href="/departments" class="btn btn--outline">Departments Directory</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

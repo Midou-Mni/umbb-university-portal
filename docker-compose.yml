@@ -1,0 +1,59 @@
+# UMBB — Université M'hamed Bougara Boumerdes — Information & Announcement Portal
+# Environment 1 — Self-Managed Virtualized Infrastructure (Ubuntu 24.04 VM + Docker)
+#
+# Architecture:
+#   - Two separate containers (`web` and `db`) connected via the isolated bridge network `umbb-internal-net`.
+#   - Only the web application port (8000) is published to the VM network interface.
+#   - PostgreSQL (5432) is intentionally NOT published externally; it is reachable only over `umbb-internal-net`.
+#   - Database state is persisted on the named Docker volume `umbb_pgdata`, surviving container restarts & recreations.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: umbb-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-umbb_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-umbb_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-umbb_pass}
+    # SECURITY: No `ports:` section is defined on `db`.
+    # PostgreSQL is intentionally NOT exposed to the VM host or external users;
+    # only sibling containers attached to `umbb-internal-net` can reach `db:5432`.
+    volumes:
+      - umbb_pgdata:/var/lib/postgresql/data
+    networks:
+      - umbb-internal-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-umbb_user} -d ${POSTGRES_DB:-umbb_portal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build: .
+    container_name: umbb-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-umbb_user}:${POSTGRES_PASSWORD:-umbb_pass}@db:5432/${POSTGRES_DB:-umbb_portal}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-umbb-admin-2026}
+      SESSION_SECRET: ${SESSION_SECRET:-change-me-in-production-umbb-vm-secret-2026}
+      APP_ENV_LABEL: ${APP_ENV_LABEL:-Ubuntu VM + Docker (Self-Managed)}
+    networks:
+      - umbb-internal-net
+
+volumes:
+  umbb_pgdata:
+    name: umbb_pgdata
+
+networks:
+  umbb-internal-net:
+    name: umbb-internal-net
+    driver: bridge

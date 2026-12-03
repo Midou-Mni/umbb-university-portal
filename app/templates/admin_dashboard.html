@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="page-subtitle">
+      Signed in as <strong>{{ admin_username or 'admin' }}</strong>. Create, update, or delete UMBB announcements.
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="/admin/announcements/new" class="btn btn--primary">+ New Announcement</a>
+    <form method="post" action="/admin/logout" class="inline-form">
+      <button type="submit" class="btn btn--outline">Sign Out</button>
+    </form>
+  </div>
+</header>
+
+<div class="summary-strip" aria-label="Portal summary">
+  <span class="summary-pill">
+    <strong>{{ stats.announcement_count if stats and stats.announcement_count is defined else (announcements | length) }}</strong> announcements
+  </span>
+  <span class="summary-pill">
+    <strong>{{ stats.pinned_count if stats and stats.pinned_count is defined else 0 }}</strong> pinned
+  </span>
+  <span class="summary-pill">
+    <strong>{{ stats.department_count if stats and stats.department_count is defined else (departments | length) }}</strong> departments
+  </span>
+</div>
+
+<section class="card table-card" aria-labelledby="manage-announcements-heading">
+  <div class="table-toolbar">
+    <h2 id="manage-announcements-heading">Announcements ({{ announcements | length }})</h2>
+    <div class="table-search">
+      <label for="admin-table-search" class="sr-only">Filter announcements table</label>
+      <input
+        id="admin-table-search"
+        type="search"
+        class="input"
+        placeholder="Filter table..."
+      >
+    </div>
+  </div>
+
+  {% if announcements %}
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Category</th>
+          <th scope="col">Department</th>
+          <th scope="col">Status</th>
+          <th scope="col">Updated</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="admin-announcements-tbody">
+        {% for item in announcements %}
+        {% set display_date = item.updated_at or item.created_at %}
+        <tr data-search-text="{{ item.title }} {{ item.category }} {{ item.department_name or 'University-Wide' }} {{ item.department_code or '' }} {{ item.author }}">
+          <td>
+            <a href="/announcements/{{ item.id }}" class="table-title">{{ item.title }}</a>
+            <div class="table-sub">{{ item.author }}</div>
+          </td>
+          <td>
+            <span class="tag tag--{{ (item.category or 'administrative') | lower | replace(' ', '-') }}">
+              {{ item.category }}
+            </span>
+          </td>
+          <td>
+            {% if item.department_name %}
+              <span class="tag">
+                {% if item.department_code %}{{ item.department_code }} &middot; {% endif %}{{ item.department_name }}
+              </span>
+            {% else %}
+              <span class="tag">University-Wide</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.is_pinned %}
+              <span class="tag tag--pinned">Pinned</span>
+            {% else %}
+              <span class="tag">Standard</span>
+            {% endif %}
+          </td>
+          <td style="white-space: nowrap;">
+            {% if display_date %}
+              {% if display_date.strftime is defined %}{{ display_date.strftime('%b %d, %Y') }}{% else %}{{ display_date | string }}{% endif %}
+            {% else %}
+              &mdash;
+            {% endif %}
+          </td>
+          <td>
+            <div class="table-actions">
+              <a href="/admin/announcements/{{ item.id }}/edit" class="btn btn--sm btn--outline">Edit</a>
+              <button
+                type="button"
+                class="btn btn--sm btn--danger-outline"
+                data-delete-trigger
+                data-delete-url="/admin/announcements/{{ item.id }}/delete"
+                data-delete-title="{{ item.title }}"
+              >
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr id="admin-filter-empty-row" hidden>
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+            No announcements match your filter.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="padding: 2.25rem 1.25rem; text-align: center;">
+    <h3>No announcements yet</h3>
+    <p class="page-subtitle" style="margin-inline: auto; margin-bottom: 1rem;">
+      Publish your first announcement to show it on the public portal.
+    </p>
+    <a href="/admin/announcements/new" class="btn btn--primary">+ New Announcement</a>
+  </div>
+  {% endif %}
+</section>
+
+{% if departments %}
+<section class="card dept-summary" aria-labelledby="dept-overview-heading">
+  <h2 id="dept-overview-heading" style="font-size: 0.98rem;">Departments</h2>
+  <div class="dept-chips">
+    {% for dept in departments %}
+    <a href="/announcements?department={{ dept.slug | urlencode }}" class="dept-chip">
+      <strong>{{ dept.code }}</strong>
+      <span>{{ dept.name }}</span>
+      <span>({{ dept.announcement_count | default(0) }})</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-dialog-heading">
+  <div class="dialog-body">
+    <h2 id="delete-dialog-heading">Delete Announcement</h2>
+    <p>Are you sure you want to permanently delete this announcement? This action cannot be undone.</p>
+    <span id="delete-dialog-title-text" class="dialog-target"></span>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" class="btn btn--outline" data-dialog-close>Cancel</button>
+    <form id="delete-confirm-form" method="post" action="" class="inline-form">
+      <button type="submit" class="btn btn--danger">Delete</button>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1>Academic Departments</h1>
+    <p class="page-subtitle">
+      Teaching and research departments at Université M'hamed Bougara Boumerdes (UMBB), with contact details and departmental notices.
+    </p>
+  </div>
+  <div class="page-actions">
+    <span class="tag">{{ departments | length }} {{ 'department' if (departments | length) == 1 else 'departments' }}</span>
+    <a href="/announcements" class="btn btn--outline">All Announcements</a>
+  </div>
+</header>
+
+{% if departments %}
+<section class="grid-3" aria-label="Departments directory">
+  {% for dept in departments %}
+  <article class="card card--hover dept-card">
+    <div class="dept-top">
+      <span class="tag tag--code">{{ dept.code }}</span>
+      <span class="tag">
+        {{ dept.announcement_count | default(0) }} {{ 'announcement' if (dept.announcement_count | default(0)) == 1 else 'announcements' }}
+      </span>
+    </div>
+
+    <h2 class="dept-title">{{ dept.name }}</h2>
+    <p class="dept-desc">{{ dept.description }}</p>
+
+    <ul class="dept-meta">
+      <li><strong>Head:</strong> {{ dept.head_name }}</li>
+      <li><strong>Building:</strong> {{ dept.building }}</li>
+      <li><strong>Email:</strong> <a href="mailto:{{ dept.email }}">{{ dept.email }}</a></li>
+    </ul>
+
+    <div class="dept-footer">
+      <a href="/announcements?department={{ dept.slug | urlencode }}" class="btn btn--outline btn--full">
+        View Announcements
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+  <h2>No departments found</h2>
+  <p>Department records will appear once added to the database.</p>
+  <a href="/" class="btn btn--primary">Back to Home</a>
+</div>
+{% endif %}
+{% endblock %}

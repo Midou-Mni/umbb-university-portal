@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Sign In{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <section class="card auth-card" aria-labelledby="login-heading">
+    <div class="auth-header">
+      <h1 id="login-heading">Admin Sign In</h1>
+      <p>Sign in with a UMBB administrator account to manage announcements.</p>
+    </div>
+
+    {% if error %}
+    <div class="inline-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/admin/login" class="form-stack" data-toast-validate>
+      <input type="hidden" name="next" value="{{ next_url or '/admin' }}">
+
+      <div class="field">
+        <label for="username" class="field-label">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="input"
+          required
+          autocomplete="username"
+          autofocus
+          placeholder="admin"
+        >
+      </div>
+
+      <div class="field">
+        <label for="password" class="field-label">Password</label>
+        <div class="password-wrap">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="input"
+            required
+            autocomplete="current-password"
+            placeholder="Enter password"
+          >
+          <button
+            type="button"
+            class="password-toggle"
+            data-toggle-password="password"
+            aria-pressed="false"
+            aria-label="Toggle password visibility"
+          >
+            Show
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+    </form>
+
+    <div class="auth-back">
+      <a href="/">&larr; Back to UMBB Portal</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+{% set q_val = filters.q if filters and filters.q else '' %}
+{% set dept_val = filters.department if filters and filters.department else '' %}
+{% set cat_val = filters.category if filters and filters.category else '' %}
+{% set has_filters = q_val or dept_val or cat_val %}
+
+<header class="page-header">
+  <div>
+    <h1>Announcements</h1>
+    <p class="page-subtitle">
+      Browse and filter official academic, event, research, and administrative updates from UMBB.
+    </p>
+  </div>
+  <div class="page-actions">
+    {% if is_admin %}
+      <a href="/admin/announcements/new" class="btn btn--primary">+ New Announcement</a>
+    {% endif %}
+    <a href="/departments" class="btn btn--outline">Departments</a>
+  </div>
+</header>
+
+<section class="card filter-box" aria-label="Filter announcements">
+  <form method="get" action="/announcements" class="filter-form">
+    <div class="field">
+      <label for="filter-q" class="field-label">Search</label>
+      <input
+        id="filter-q"
+        name="q"
+        type="search"
+        class="input"
+        value="{{ q_val }}"
+        placeholder="Search title, summary, or author..."
+      >
+    </div>
+
+    <div class="field">
+      <label for="filter-department" class="field-label">Department</label>
+      <select id="filter-department" name="department" class="select">
+        <option value="">All Departments</option>
+        {% for dept in departments %}
+        <option value="{{ dept.slug }}" {% if dept_val == dept.slug %}selected{% endif %}>
+          {{ dept.code }} &mdash; {{ dept.name }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filter-category" class="field-label">Category</label>
+      <select id="filter-category" name="category" class="select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat_val == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn--primary">Filter</button>
+      {% if has_filters %}
+        <a href="/announcements" class="btn btn--outline" data-clear-filters>Clear</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="pill-bar" role="navigation" aria-label="Filter by category">
+    <span class="pill-label">Category:</span>
+    <a
+      href="/announcements{% if q_val or dept_val %}?{% if q_val %}q={{ q_val | urlencode }}{% endif %}{% if q_val and dept_val %}&amp;{% endif %}{% if dept_val %}department={{ dept_val | urlencode }}{% endif %}{% endif %}"
+      class="pill {% if not cat_val %}is-active{% endif %}"
+    >
+      All
+    </a>
+    {% for cat in categories %}
+    <a
+      href="/announcements?category={{ cat | urlencode }}{% if dept_val %}&amp;department={{ dept_val | urlencode }}{% endif %}{% if q_val %}&amp;q={{ q_val | urlencode }}{% endif %}"
+      class="pill {% if cat_val == cat %}is-active{% endif %}"
+    >
+      {{ cat }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="results-bar">
+  <span>
+    Showing <strong>{{ announcements | length }}</strong>
+    {{ 'announcement' if (announcements | length) == 1 else 'announcements' }}
+    {% if has_filters %}matching filters{% endif %}
+  </span>
+  {% if has_filters %}
+    <a href="/announcements" data-clear-filters>Clear filters</a>
+  {% endif %}
+</div>
+
+{% if announcements %}
+<section class="stack" aria-label="Announcements list">
+  {% for item in announcements %}
+  <article class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
+    <div class="tag-row">
+      {% if item.is_pinned %}
+        <span class="tag tag--pinned">Pinned</span>
+      {% endif %}
+      <span class="tag tag--{{ (item.category or 'administrative') | lower | replace(' ', '-') }}">
+        {{ item.category }}
+      </span>
+      {% if item.department_slug and item.department_name %}
+        <a href="/announcements?department={{ item.department_slug | urlencode }}" class="tag">
+          {% if item.department_code %}{{ item.department_code }} &middot; {% endif %}{{ item.department_name }}
+        </a>
+      {% else %}
+        <span class="tag">University-Wide</span>
+      {% endif %}
+    </div>
+
+    <h2 class="notice-title">
+      <a href="/announcements/{{ item.id }}">{{ item.title }}</a>
+    </h2>
+
+    <p class="notice-summary">{{ item.summary }}</p>
+
+    <div class="notice-footer">
+      <span>
+        {{ item.author }} &middot;
+        {% if item.created_at %}
+          {% if item.created_at.strftime is defined %}{{ item.created_at.strftime('%b %d, %Y') }}{% else %}{{ item.created_at | string }}{% endif %}
+        {% else %}
+          &mdash;
+        {% endif %}
+      </span>
+      <a href="/announcements/{{ item.id }}">Read full notice &rarr;</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+  <h2>No matching announcements</h2>
+  <p>
+    {% if has_filters %}
+      No announcements matched your search or filter selection.
+    {% else %}
+      There are no announcements published yet.
+    {% endif %}
+  </p>
+  {% if has_filters %}
+    <a href="/announcements" class="btn btn--primary" data-clear-filters>Clear Filters</a>
+  {% elif is_admin %}
+    <a href="/admin/announcements/new" class="btn btn--primary">+ New Announcement</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

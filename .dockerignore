@@ -1,0 +1,32 @@
+# Exclude version control, local environments, tests, and host/infra files from Docker build context
+.git
+.gitignore
+.dockerignore
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local secrets & OS artifacts
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Dev dependencies, tests, docs, and VM/PaaS infrastructure files not needed inside the app image
+requirements-dev.txt
+tests/
+infra/
+render.yaml
+docker-compose.yml
+Dockerfile
+README.md
+*.md

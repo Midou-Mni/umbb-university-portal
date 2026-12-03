@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Announcement' if mode == 'edit' else 'New Announcement' }}{% endblock %}
+
+{% block content %}
+{% set is_edit = (mode == 'edit') and announcement and announcement.id is defined and announcement.id %}
+{% set form_action = ('/admin/announcements/' ~ announcement.id ~ '/edit') if is_edit else '/admin/announcements/new' %}
+{% set title_val = announcement.title if announcement and announcement.title is defined and announcement.title is not none else '' %}
+{% set summary_val = announcement.summary if announcement and announcement.summary is defined and announcement.summary is not none else '' %}
+{% set body_val = announcement.body if announcement and announcement.body is defined and announcement.body is not none else '' %}
+{% set category_val = announcement.category if announcement and announcement.category is defined and announcement.category else (categories[0] if categories else 'Academic') %}
+{% set dept_id_val = (announcement.department_id | string) if announcement and announcement.department_id is defined and announcement.department_id is not none else '' %}
+{% set author_val = announcement.author if announcement and announcement.author is defined and announcement.author is not none else '' %}
+{% set pinned_val = true if announcement and announcement.is_pinned is defined and announcement.is_pinned else false %}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/admin">Admin Dashboard</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ 'Edit Announcement' if mode == 'edit' else 'New Announcement' }}</span>
+</nav>
+
+<header class="page-header">
+  <div>
+    <h1>{{ 'Edit Announcement' if mode == 'edit' else 'New Announcement' }}</h1>
+    <p class="page-subtitle">
+      {% if mode == 'edit' %}
+        Update the announcement details and save your changes.
+      {% else %}
+        Fill out the form below to publish a new UMBB announcement.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="/admin" class="btn btn--outline">&larr; Back to Dashboard</a>
+  </div>
+</header>
+
+<section class="card form-card" aria-label="Announcement form">
+  {% if error %}
+  <div class="inline-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ form_action }}" class="form-stack" data-toast-validate>
+    <div class="field">
+      <div class="field-row-top">
+        <label for="title" class="field-label">Title *</label>
+        <span class="field-hint" data-char-counter-for="title"></span>
+      </div>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        class="input"
+        required
+        maxlength="200"
+        value="{{ title_val }}"
+        placeholder="Announcement title"
+      >
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="category" class="field-label">Category *</label>
+        <select id="category" name="category" class="select" required>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if category_val == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="department_id" class="field-label">Department</label>
+        <select id="department_id" name="department_id" class="select">
+          <option value="">University-Wide</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}" {% if dept_id_val == (dept.id | string) %}selected{% endif %}>
+            {{ dept.code }} &mdash; {{ dept.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="author" class="field-label">Author *</label>
+      <input
+        id="author"
+        name="author"
+        type="text"
+        class="input"
+        required
+        maxlength="120"
+        value="{{ author_val }}"
+        placeholder="e.g., Office of Academic Affairs"
+      >
+    </div>
+
+    <div class="field">
+      <div class="field-row-top">
+        <label for="summary" class="field-label">Summary *</label>
+        <span class="field-hint" data-char-counter-for="summary"></span>
+      </div>
+      <textarea
+        id="summary"
+        name="summary"
+        class="textarea"
+        rows="3"
+        required
+        maxlength="400"
+        placeholder="Brief 1-2 sentence overview shown on cards."
+      >{{ summary_val }}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="body" class="field-label">Body *</label>
+      <textarea
+        id="body"
+        name="body"
+        class="textarea"
+        rows="8"
+        required
+        placeholder="Full announcement text. Separate paragraphs with blank lines."
+      >{{ body_val }}</textarea>
+      <span class="field-hint">Plain text paragraphs are formatted automatically.</span>
+    </div>
+
+    <label class="checkbox-row" for="is_pinned">
+      <input
+        id="is_pinned"
+        name="is_pinned"
+        type="checkbox"
+        value="true"
+        {% if pinned_val %}checked{% endif %}
+      >
+      <span>
+        <strong>Pin announcement</strong><br>
+        <span class="field-hint">Display this announcement at the top of the home page and announcements list.</span>
+      </span>
+    </label>
+
+    <div class="form-actions">
+      <a href="/admin" class="btn btn--outline">Cancel</a>
+      <button type="submit" class="btn btn--primary">
+        {{ 'Save Changes' if mode == 'edit' else 'Publish Announcement' }}
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

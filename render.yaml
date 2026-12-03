@@ -1,0 +1,45 @@
+# UMBB — Université M'hamed Bougara Boumerdes — Information & Announcement Portal
+# Environment 2 — Platform as a Service (Render Blueprint)
+#
+# Deploy from the Render Dashboard: New -> Blueprint -> connect GitHub repository.
+# Render provisions both the managed PostgreSQL database (`umbb-db`) and the Python
+# Web Service (`umbb-web`), automatically injecting the private `DATABASE_URL`.
+#
+# Free Tier Notes (verified for 2026):
+#   - Managed PostgreSQL Free Plan: 1 GB storage limit, 30-day retention (+14-day grace period),
+#     1 free database per workspace, no automated backups or high availability.
+#   - Web Service Free Plan: 750 free instance hours/month, spins down after 15 minutes of
+#     inactivity (~50-60s cold start on next request), automatic HTTPS/TLS included.
+
+databases:
+  - name: umbb-db
+    databaseName: umbb_portal
+    user: umbb_user
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: umbb-web
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: umbb-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        value: umbb-admin-2026
+      - key: APP_ENV_LABEL
+        value: Render PaaS

@@ -7,6 +7,18 @@ A lightweight, dynamic university web application built with **FastAPI**, **Jinj
 
 ---
 
+## Video Demonstration & Live Deployment
+
+- **Project Demo Video (`1080p`):** [`final video.mp4`](final%20video.mp4) — End-to-end walkthrough demonstrating:
+  1. **Ubuntu 24.04.3 LTS ARM64 VM & Virtual Networking (UTM):** Guest OS inspection, vertical resource scaling (`3 → 4 vCPUs`, `2 → 3 GB RAM`), and Host ↔ VM connectivity (`ping`, `ssh`).
+  2. **Containerized Two-Tier Stack & Isolation:** `umbb-web` and `umbb-db` (`postgres:16-alpine`) running on `umbb-internal-net` with port `5432` unexposed to the host.
+  3. **Host Browser Access, Admin CRUD & Volume Persistence:** Accessing the portal from the physical host browser, performing authenticated admin updates, and verifying data survival after stopping, removing, and recreating `umbb-db` (`umbb_pgdata`).
+  4. **Render PaaS Live Deployment & Architectural Comparison:** Declarative Blueprint (`render.yaml`), live public HTTPS portal ([`https://umbb-web.onrender.com`](https://umbb-web.onrender.com)), `/health` check, free-tier constraints, and cloud model comparison.
+- **Live Render PaaS URL:** [`https://umbb-web.onrender.com`](https://umbb-web.onrender.com) *(Free tier spins down after 15 minutes of inactivity; allow ~25–60 s on cold start).*
+- **Team Members:** Abdelhamid Menia · Ayoub Ahmed Nacer · Yakoub Daamouch
+
+---
+
 ## Core Features
 
 - **Public University Portal:**
@@ -71,6 +83,7 @@ umbb-university-portal/
 ├── .env.example                   # Environment variable template
 ├── .dockerignore
 ├── .gitignore
+├── final video.mp4                # Full 1080p project demonstration video
 └── README.md
 ```
 

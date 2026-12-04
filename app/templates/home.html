@@ -4,6 +4,7 @@
 
 {% block content %}
 <section class="home-intro" aria-labelledby="home-heading">
+  <span class="eyebrow">Boumerdes · Campus information</span>
   <h1 id="home-heading">Université M'hamed Bougara Boumerdes</h1>
   <p>
     Welcome to the UMBB campus information portal covering faculties and departments across
@@ -25,7 +26,7 @@
   {% if recent_announcements %}
   <div class="grid-2">
     {% for item in recent_announcements %}
-    <article class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
+    <article data-reveal class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
       <div class="tag-row">
         {% if item.is_pinned %}
           <span class="tag tag--pinned">Pinned</span>
@@ -80,7 +81,7 @@
   {% if featured_departments %}
   <div class="grid-3">
     {% for dept in featured_departments %}
-    <article class="card card--hover dept-card">
+    <article data-reveal class="card card--hover dept-card">
       <div class="dept-top">
         <span class="tag tag--code">{{ dept.code }}</span>
         <span class="tag">

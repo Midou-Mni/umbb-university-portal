@@ -19,7 +19,7 @@
 {% if departments %}
 <section class="grid-3" aria-label="Departments directory">
   {% for dept in departments %}
-  <article class="card card--hover dept-card">
+  <article data-reveal class="card card--hover dept-card">
     <div class="dept-top">
       <span class="tag tag--code">{{ dept.code }}</span>
       <span class="tag">

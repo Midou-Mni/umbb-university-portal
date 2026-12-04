@@ -9,11 +9,12 @@
   <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
+  <script>document.documentElement.classList.add("js");</script>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a href="/" class="brand">UMBB Portal</a>
+      <a href="/" class="brand"><img src="/static/img/crest.svg" alt="" width="26" height="26"><span>UMBB Portal</span></a>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="/" class="nav-link {% if active_nav == 'home' %}is-active{% endif %}" {% if active_nav == 'home' %}aria-current="page"{% endif %}>Home</a>

@@ -329,3 +329,29 @@
     });
   }
 })();
+
+/* Header shadow on scroll + staggered scroll reveal */
+(function () {
+  "use strict";
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+  const items = document.querySelectorAll("[data-reveal]");
+  items.forEach((el, i) => {
+    el.classList.add("reveal");
+    el.style.setProperty("--d", `${(i % 3) * 70}ms`);
+  });
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+  items.forEach((el) => io.observe(el));
+})();

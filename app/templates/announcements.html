@@ -100,7 +100,7 @@
 {% if announcements %}
 <section class="stack" aria-label="Announcements list">
   {% for item in announcements %}
-  <article class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
+  <article data-reveal class="card card--hover notice-card {% if item.is_pinned %}notice-card--pinned{% endif %}">
     <div class="tag-row">
       {% if item.is_pinned %}
         <span class="tag tag--pinned">Pinned</span>

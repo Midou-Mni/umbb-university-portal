@@ -6,8 +6,6 @@ Small university portal built with **FastAPI**, **Jinja2**, and **PostgreSQL 16*
 1. **Ubuntu 24.04 VM + Docker** (UTM on macOS, isolated bridge network `umbb-internal-net`, persistent volume `umbb_pgdata`).
 2. **Render PaaS** (`render.yaml` Blueprint with Managed PostgreSQL).
 
-**Team:** Abdelhamid Menia · Ayoub Ahmed Nacer · Yakoub Daamouch
-
 ## Demo & Live App
 
 <p align="center">

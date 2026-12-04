@@ -25,6 +25,7 @@ Thumbs.db
 requirements-dev.txt
 tests/
 infra/
+docs/
 render.yaml
 docker-compose.yml
 Dockerfile
